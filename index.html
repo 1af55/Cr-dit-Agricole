@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crédit-Agricole</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .login-container {
+            background: white;
+            padding: 2.5rem 2rem;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            animation: fadeInUp 0.7s cubic-bezier(.23,1.01,.32,1);
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .banking-app {
+            background: #f8f9fa;
+            min-height: 100vh;
+            display: none;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .sidebar {
+            background: white;
+            width: 250px;
+            position: fixed;
+            left: 0;
+            top: 70px;
+            bottom: 0;
+            border-right: 1px solid #e9ecef;
+            padding: 1rem 0;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 2rem;
+            min-height: calc(100vh - 70px);
+        }
+        
+        .nav-item {
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 1px solid #f8f9fa;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+        
+        .section {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .balance-card {
+            background: linear-gradient(135deg, #43cea2, #185a9d);
+            color: white;
+            text-align: center;
+        }
+        
+        .balance-amount {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+        
+        .form-group {
+            margin-bottom: 1.2rem;
+            text-align: left;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            background: #f6f8fa;
+            transition: border 0.2s;
+        }
+        input:focus, select:focus {
+            border: 1.5px solid #667eea;
+            outline: none;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.08rem;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(102,126,234,0.08);
+            transition: background 0.2s, transform 0.2s;
+        }
+        button:hover {
+            background: linear-gradient(135deg, #764ba2, #667eea);
+            transform: translateY(-2px) scale(1.03);
+        }
+        
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+        
+        .amount-positive {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        
+        .amount-negative {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #3498db;
+        }
+        
+        .logout-btn {
+            background: #e74c3c;
+            margin-left: 1rem;
+        }
+        
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        /* RESPONSIVE CSS AMELIORE POUR MOBILE */
+        
+        /* Bouton menu mobile caché par défaut */
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+        
+        /* Overlay pour fermer menu mobile */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 998;
+        }
+        
+        /* Fix pour header mobile */
+        .header {
+            position: relative;
+            z-index: 1000;
+            min-height: 60px;
+            flex-wrap: wrap;
+        }
+        
+        .sidebar {
+            z-index: 999;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        /* Mobile First - Petits écrans d'abord */
+        @media screen and (max-width: 768px) {
+            html, body {
+                overflow-x: hidden;
+            }
+            .login-container {
+                width: 96%;
+                max-width: 350px;
+                padding: 1.2rem 0.7rem;
+                margin: 1rem auto;
+                border-radius: 14px;
+            }
+            
+            .menu-toggle {
+                display: block;
+                order: -1;
+            }
+            
+            .header {
+                padding: 0.75rem 1rem;
+                height: auto;
+                min-height: 60px;
+            }
+            
+            .logo {
+                font-size: 1rem;
+                flex: 1;
+                text-align: center;
+            }
+            
+            .user-info {
+                gap: 0.5rem;
+            }
+            
+            .user-info span {
+                display: none;
+            }
+            
+            .logout-btn {
+                margin-left: 0;
+                padding: 0.4rem 0.8rem;
+                font-size: 0.8rem;
+            }
+            
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+                top: 60px;
+                width: 280px;
+                max-width: 80vw;
+            }
+            
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            
+            .sidebar-overlay.show {
+                display: block;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                margin-top: 60px;
+                padding: 1rem;
+                width: 100%;
+                box-sizing: border-box;
+            }
+            
+            .card {
+                padding: 1rem;
+                margin-bottom: 1rem;
+                word-wrap: break-word;
+                overflow: hidden;
+            }
+            
+            .balance-card {
+                text-align: center;
+            }
+            
+            .balance-amount {
+                font-size: 1.8rem;
+                word-break: break-all;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 0.75rem;
+            }
+            
+            .stat-card {
+                padding: 0.75rem;
+                min-height: auto;
+            }
+            
+            .stat-number {
+                font-size: 1.2rem;
+                word-break: break-all;
+            }
+            
+            .transaction-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+                padding: 0.75rem;
+            }
+            
+            .transaction-item > div:first-child {
+                width: 100%;
+            }
+            
+            .transaction-item > div:last-child {
+                align-self: flex-end;
+                font-size: 1.1rem;
+            }
+            
+            .form-group {
+                margin-bottom: 0.75rem;
+            }
+            
+            input, select {
+                padding: 0.75rem;
+                font-size: 16px; /* Evite le zoom sur iOS */
+                width: 100%;
+                box-sizing: border-box;
+            }
+            
+            button {
+                width: 100%;
+                padding: 0.8rem;
+                font-size: 1rem;
+                margin-bottom: 0.5rem;
+            }
+            
+            .nav-item {
+                padding: 1rem 1.5rem;
+                font-size: 0.95rem;
+                border-bottom: 1px solid #f0f0f0;
+            }
+            
+            h2 {
+                font-size: 1.3rem;
+                margin-bottom: 1rem;
+            }
+            
+            h3 {
+                font-size: 1.1rem;
+                margin-bottom: 0.75rem;
+            }
+        }
+        
+        /* Très petits mobiles (400px et moins) */
+        @media screen and (max-width: 400px) {
+            .login-container {
+                width: 99%;
+                padding: 0.7rem 0.3rem;
+                border-radius: 10px;
+            }
+            
+            .header {
+                padding: 0.5rem 0.75rem;
+            }
+            
+            .logo {
+                font-size: 0.9rem;
+            }
+            
+            .logout-btn {
+                padding: 0.3rem 0.6rem;
+                font-size: 0.75rem;
+            }
+            
+            .main-content {
+                padding: 0.75rem;
+            }
+            
+            .balance-amount {
+                font-size: 1.5rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 0.5rem;
+            }
+            
+            .stat-number {
+                font-size: 1rem;
+            }
+            
+            .card {
+                padding: 0.75rem;
+            }
+            
+            input, select, button {
+                padding: 0.6rem;
+                font-size: 16px;
+            }
+            
+            .transaction-item {
+                padding: 0.5rem;
+            }
+            
+            .nav-item {
+                padding: 0.75rem 1rem;
+                font-size: 0.9rem;
+            }
+            
+            .sidebar {
+                width: 260px;
+            }
+        }
+        
+        /* Landscape mobile fix */
+        @media screen and (max-height: 500px) and (orientation: landscape) {
+            .banking-app {
+                min-height: auto;
+            }
+            
+            .main-content {
+                margin-top: 60px;
+                min-height: calc(100vh - 60px);
+            }
+            
+            .balance-amount {
+                font-size: 1.3rem;
+                margin: 0.5rem 0;
+            }
+            
+            .card {
+                margin-bottom: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Écran de connexion -->
+    <div class="login-container" id="loginScreen">
+        <h1>🏛️ Crédit-Agricole</h1>
+        <h2>Espace Professionnel</h2>
+        <p style="margin: 1rem 0; color: #666;">Bank professionnelle</p>
+        
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="accessCode">Code d'accès (6 chiffres)</label>
+                <input type="password" id="accessCode" placeholder="123456" maxlength="6">
+            </div>
+            <div class="form-group">
+                <label for="userCode">Identifiant utilisateur</label>
+                <input type="text" id="userCode" placeholder="000000">
+            </div>
+            <button type="submit">Se connecter</button>
+        </form>
+        
+        <p style="margin-top: 1rem; font-size: 0.9rem; color: #666;">
+            
+        </p>
+    </div>
+
+    <!-- Application bancaire -->
+    <div class="banking-app" id="bankingApp">
+        <div class="header">
+            <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+            <div class="logo">🏛️ André Gruben</div>
+            <div class="user-info">
+                <span>Entreprise SAS</span>
+                <button class="logout-btn" onclick="logout()">Déconnexion</button>
+            </div>
+        </div>
+
+        <div class="sidebar-overlay" onclick="closeMenu()"></div>
+
+        <div class="sidebar" id="sidebar">
+            <div class="nav-item active" onclick="showSection('dashboard'); closeMenu();">
+                📊 Tableau de bord
+            </div>
+            <div class="nav-item" onclick="showSection('accounts'); closeMenu();">
+                💳 Mes comptes
+            </div>
+            <div class="nav-item" onclick="showSection('transactions'); closeMenu();">
+                📋 Mouvements
+            </div>
+            <div class="nav-item" onclick="showSection('transfer'); closeMenu();">
+                💸 Virements
+            </div>
+            <div class="nav-item" onclick="showSection('cards'); closeMenu();">
+                💳 Cartes
+            </div>
+            <div class="nav-item" onclick="showSection('loans'); closeMenu();">
+                🏦 Crédits
+            </div>
+            <div class="nav-item" onclick="showSection('documents'); closeMenu();">
+                📄 Documents
+            </div>
+            <div class="nav-item" onclick="showSection('settings'); closeMenu();">
+                ⚙️ Paramètres
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Tableau de bord -->
+            <div class="section active" id="dashboard">
+                <h2>Tableau de bord</h2>
+                
+                <div class="card balance-card">
+                    <h3>Solde principal</h3>
+                    <div class="balance-amount">€ 1.500.000,00</div>
+                    <p>Compte courant professionnel</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number">12</div>
+                        <p>Transactions</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">€ 8,450</div>
+                        <p>Encaissements</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">€ 3,200</div>
+                        <p>Décaissements</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Dernières opérations</h3>
+                    <div class="transaction-item">
+                        <div>
+                            <strong>Virement CLIENT ABC</strong>
+                            <div>25 Avril 2024 - 14:30</div>
+                        </div>
+                        <div class="amount-positive">+€ 2,500.00</div>
+                    </div>
+                    <div class="transaction-item">
+                        <div>
+                            <strong>Prélèvement EDF</strong>
+                            <div>10 Avril 2024 - 08:15</div>
+                        </div>
+                        <div class="amount-negative">-€ 245.80</div>
+                    </div>
+                    <div class="transaction-item">
+                        <div>
+                            <strong>Virement FOURNISSEUR XYZ</strong>
+                            <div>30/08 - 16:45</div>
+                        </div>
+                        <div class="amount-negative">-€ 1,200.00</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mes comptes -->
+            <div class="section" id="accounts">
+                <h2>Mes comptes</h2>
+                
+                <div class="card">
+                    <h3>💼 Compte courant professionnel</h3>
+                    <p><strong>N° compte:</strong> FR76 1234 5678 9012 3456 789</p>
+                    <p><strong>Solde disponible:</strong> <span style="color: #27ae60; font-size: 1.2rem;">€ 1.500.000,00</span></p>
+                    <p><strong>Solde comptable:</strong> € 1.500.000,00</p>
+                </div>
+
+                <div class="card">
+                    <h3>💰 Compte épargne entreprise</h3>
+                    <p><strong>N° compte:</strong> FR76 1234 5678 9012 3456 790</p>
+                    <p><strong>Solde disponible:</strong> <span style="color: #27ae60; font-size: 1.2rem;">€ 1,500.00</span></p>
+                    <p><strong>Taux:</strong> 2.5% annuel</p>
+                </div>
+
+                <div class="card">
+                    <h3>🏦 Ligne de crédit</h3>
+                    <p><strong>Montant autorisé:</strong> € 12,000.00</p>
+                    <p><strong>Utilisé:</strong> € 0.00</p>
+                    <p><strong>Disponible:</strong> <span style="color: #27ae60;">€ 12,000.00</span></p>
+                </div>
+            </div>
+
+            <!-- Transactions -->
+            <div class="section" id="transactions">
+                <h2>Historique des mouvements</h2>
+                
+                <div class="card">
+                    <div class="form-group">
+                        <label>Période</label>
+                        <select>
+                            <option>30 derniers jours</option>
+                            <option>90 derniers jours</option>
+                            <option>6 derniers mois</option>
+                            <option>Personnalisée</option>
+                        </select>
+                    </div>
+                    <button>Filtrer</button>
+                </div>
+
+                <div class="card">
+                    <div class="transaction-item">
+                        <div>
+                            <strong>Virement reçu - CLIENT ABC SARL</strong>
+                            <div>28/02/2024 - 14:30</div>
+                            <div>Réf: VIR20250831001</div>
+                        </div>
+                        <div class="amount-positive">+€ 2,500.00</div>
+                    </div>
+                    <div class="transaction-item">
+                        <div>
+                            <strong>Prélèvement - EDF Entreprises</strong>
+                            <div>21/08/2024 - 08:15</div>
+                            <div>Réf: PREL20250830002</div>
+                        </div>
+                        <div class="amount-negative">-€ 245.80</div>
+                    </div>
+                    <div class="transaction-item">
+                        <div>
+                            <strong>Virement émis - FOURNISSEUR XYZ</strong>
+                            <div>02/06/2024 - 16:45</div>
+                            <div>Réf: VIR20250830003</div>
+                        </div>
+                        <div class="amount-negative">-€ 1,200.00</div>
+                    </div>
+                    <div class="transaction-item">
+                        <div>
+                            <strong>Dépôt de chèque</strong>
+                            <div>29/08/2023 - 10:20</div>
+                            <div>Réf: CHQ20250829001</div>
+                        </div>
+                        <div class="amount-positive">+€ 3,750.00</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Virements -->
+            <div class="section" id="transfer">
+                <h2>Effectuer un virement</h2>
+                
+                <div class="success-message" id="transferSuccess">
+                    Virement programmé avec succès !
+                </div>
+                
+                <div class="success-message" style="background: #f8d7da; color: #721c24; display: none;" id="accountBlocked">
+                    ⚠️ COMPTE TEMPORAIREMENT BLOQUÉ<br>
+                    Pour débloquer votre compte et effectuer ce virement, un montant de déblocage de <strong>€ 10.000,00</strong> est requis.<br>
+                    Contactez votre conseiller au 06 44 67 58 96
+                </div>
+                
+                <div class="card">
+                    <h3>Nouveau virement</h3>
+                    <form id="transferForm">
+                        <div class="form-group">
+                            <label>Compte débiteur</label>
+                            <select>
+                                <option>Compte courant - € 1.500.000,00</option>
+                                <option>Compte épargne - € 125,500.00</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Email du bénéficiaire</label>
+                            <input type="email" id="beneficiaryEmail" placeholder="email@exemple.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Bénéficiaire</label>
+                            <input type="text" id="beneficiaryName" placeholder="Nom du bénéficiaire">
+                        </div>
+                        <div class="form-group">
+                            <label>IBAN</label>
+                            <input type="text" placeholder="FR76 1234 5678 9012 3456 789">
+                        </div>
+                        <div class="form-group">
+                            <label>Montant (€)</label>
+                            <input type="number" placeholder="0.00">
+                        </div>
+                        <div class="form-group">
+                            <label>Motif</label>
+                            <input type="text" placeholder="Motif du virement">
+                        </div>
+                        <div class="form-group">
+                            <label>Date d'exécution</label>
+                            <input type="date">
+                        </div>
+                        <button type="submit">Programmer le virement</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3>Virements programmés</h3>
+                    <p>Aucun virement en attente</p>
+                </div>
+            </div>
+
+            <!-- Cartes -->
+            <div class="section" id="cards">
+                <h2>Gestion des cartes</h2>
+                
+                <div class="card">
+                    <h3>💳 Carte Business - **** 1234</h3>
+                    <p><strong>Titulaire:</strong> SAS</p>
+                    <p><strong>Expiration:</strong> 12/2027</p>
+                    <p><strong>Plafond:</strong> € 5,000 / mois</p>
+                    <p><strong>Utilisé ce mois:</strong> € 1,245.60</p>
+                    <button>Gérer les plafonds</button>
+                    <button style="background: #e74c3c; margin-left: 10px;">Faire opposition</button>
+                </div>
+
+                <div class="card">
+                    <h3>Demander une nouvelle carte</h3>
+                    <p>Vous pouvez commander une carte supplémentaire pour votre entreprise.</p>
+                    <button>Demander une carte</button>
+                </div>
+            </div>
+
+            <!-- Crédits -->
+            <div class="section" id="loans">
+                <h2>Mes crédits</h2>
+                
+                <div class="card">
+                    <h3>🏦 Crédit équipement</h3>
+                    <p><strong>Montant initial:</strong> € 80,000</p>
+                    <p><strong>Capital restant:</strong> € 45,600</p>
+                    <p><strong>Mensualité:</strong> € 1,250</p>
+                    <p><strong>Prochaine échéance:</strong> 05/12/2025</p>
+                    <button>Voir le tableau d'amortissement</button>
+                </div>
+
+                <div class="card">
+                    <h3>Demande de crédit</h3>
+                    <p>Besoin de financement pour votre entreprise ?</p>
+                    <button>Faire une simulation</button>
+                </div>
+            </div>
+
+            <!-- Documents -->
+            <div class="section" id="documents">
+                <h2>Mes documents</h2>
+                
+                <div class="card">
+                    <h3>📄 Relevés de compte</h3>
+                    <div style="margin: 1rem 0;">
+                        <p>📋 Relevé Août 2025 - <a href="#" style="color: #3498db;">Télécharger PDF</a></p>
+                        <p>📋 Relevé Juillet 2025 - <a href="#" style="color: #3498db;">Télécharger PDF</a></p>
+                        <p>📋 Relevé Juin 2025 - <a href="#" style="color: #3498db;">Télécharger PDF</a></p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>📊 Attestations</h3>
+                    <div style="margin: 1rem 0;">
+                        <p>🏛️ Attestation de compte - <a href="#" style="color: #3498db;">Télécharger</a></p>
+                        <p>💰 Attestation de solde - <a href="#" style="color: #3498db;">Télécharger</a></p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>📋 Contrats</h3>
+                    <div style="margin: 1rem 0;">
+                        <p>📜 Convention de compte - <a href="#" style="color: #3498db;">Consulter</a></p>
+                        <p>💳 Contrat carte bancaire - <a href="#" style="color: #3498db;">Consulter</a></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Paramètres -->
+            <div class="section" id="settings">
+                <h2>Paramètres</h2>
+                
+                <div class="card">
+                    <h3>👤 Informations personnelles</h3>
+                    <div class="form-group">
+                        <label>Nom de l'entreprise</label>
+                        <input type="text" value="SAS" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Email de contact</label>
+                        <input type="email" value="contact@agricole-sas.fr">
+                    </div>
+                    <div class="form-group">
+                        <label>Téléphone</label>
+                        <input type="tel" value="01 23 45 67 89">
+                    </div>
+                    <button>Sauvegarder</button>
+                </div>
+
+                <div class="card">
+                    <h3>🔒 Sécurité</h3>
+                    <p><strong>Dernier accès:</strong> Aujourd'hui à 09:30</p>
+                    <button>Changer le code d'accès</button>
+                    <button style="background: #e74c3c; margin-left: 10px;">Voir les connexions</button>
+                </div>
+
+                <div class="card">
+                    <h3>📧 Notifications</h3>
+                    <div style="margin: 1rem 0;">
+                        <label><input type="checkbox" checked> Mouvements sur compte</label><br>
+                        <label><input type="checkbox" checked> Virements reçus</label><br>
+                        <label><input type="checkbox"> Seuils d'alerte</label><br>
+                        <label><input type="checkbox"> Newsletter</label>
+                    </div>
+                    <button>Sauvegarder les préférences</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Connexion
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const accessCode = document.getElementById('accessCode').value;
+            const userCode = document.getElementById('userCode').value;
+            
+            if (accessCode === 'Beskin' && userCode === 'Beskin1212') {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('bankingApp').style.display = 'block';
+            } else {
+                alert('Code d\'accès ou identifiant incorrect.');
+            }
+        });
+
+        // Navigation
+        function showSection(sectionId) {
+            const sections = document.querySelectorAll('.section');
+            sections.forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Virement
+        document.getElementById('transferForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            document.getElementById('accountBlocked').style.display = 'block';
+            
+            const beneficiaryEmail = document.getElementById('beneficiaryEmail').value;
+            const beneficiaryName = document.getElementById('beneficiaryName').value;
+            const amount = document.querySelector('input[type="number"]').value;
+            
+            if (beneficiaryEmail && beneficiaryName && amount) {
+                setTimeout(() => {
+                    console.log(`Email envoyé à ${beneficiaryEmail}:`);
+                    console.log(`Cher(e) ${beneficiaryName}, vous avez un virement de €${amount} en attente de validation.`);
+                    
+                    updatePendingTransfers(beneficiaryName, beneficiaryEmail, amount);
+                }, 1000);
+            }
+            
+            setTimeout(() => {
+                document.getElementById('accountBlocked').style.display = 'none';
+            }, 8000);
+        });
+        
+        function updatePendingTransfers(name, email, amount) {
+            const pendingSection = document.querySelector('#transfer .card:last-child');
+            pendingSection.innerHTML = `
+                <h3>Virements programmés</h3>
+                <div class="transaction-item">
+                    <div>
+                        <strong>${name}</strong>
+                        <div>Email: ${email}</div>
+                        <div>Montant: €${amount}</div>
+                        <div style="color: #e74c3c; font-size: 0.9rem;">⏳ En attente - Compte bloqué</div>
+                    </div>
+                    <div>
+                        <button style="background: #e74c3c; padding: 0.5rem; font-size: 0.8rem;">Annuler</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Menu mobile - NOUVELLES FONCTIONS
+        function toggleMenu() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.querySelector('.sidebar-overlay');
+            
+            sidebar.classList.toggle('show');
+            overlay.classList.toggle('show');
+        }
+        
+        function closeMenu() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.querySelector('.sidebar-overlay');
+            
+            sidebar.classList.remove('show');
+            overlay.classList.remove('show');
+        }
+
+        // Déconnexion
+        function logout() {
+            document.getElementById('bankingApp').style.display = 'none';
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('accessCode').value = '';
+            document.getElementById('userCode').value = '';
+        }
+    </script>
+</body>
+</html>
